@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: file:; font-src 'self' file: data:; media-src 'self' file:; connect-src 'self' file:;"
+  />
+  <title>Who Notes</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <button id="btn-toggle-sidebar" class="hamburger-btn" type="button" title="Mostrar/ocultar barra lateral">☰</button>
+
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <button id="btn-new-note" class="btn-new-note" type="button">
+        <span class="plus">+</span> Nova anotação
+      </button>
+
+      <button id="btn-import" class="btn-new-note" type="button">
+        <span class="plus">⇪</span> Importar Arquivo .txt
+      </button>
+
+      <div class="notes-list" id="notes-list"></div>
+
+      <button id="btn-settings" class="btn-settings" type="button">⚙ Configurações</button>
+    </aside>
+
+    <main class="main-area">
+      <header class="editor-header">
+        <input
+          id="note-title"
+          class="note-title-input"
+          type="text"
+          placeholder="Sem título"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="save-indicator" id="save-indicator"></div>
+      </header>
+
+      <div class="editor-wrapper">
+        <textarea
+          id="note-content"
+          class="note-content"
+          placeholder="Comece a escrever…"
+          spellcheck="false"
+        ></textarea>
+      </div>
+
+      <footer class="bottom-bar">
+        <span id="word-count">0 palavras · 0 caracteres</span>
+        <span class="dates" id="note-dates"></span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="settings-overlay" class="settings-overlay hidden">
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2>Configurações</h2>
+        <button id="btn-close-settings" class="btn-close" type="button">✕</button>
+      </div>
+
+      <section class="settings-section">
+        <h3>Som de digitação</h3>
+        <label class="settings-row">
+          <span>Ativar sons</span>
+          <input id="setting-sound-enabled" type="checkbox" />
+        </label>
+        <label class="settings-row">
+          <span>Volume</span>
+          <input id="setting-volume" type="range" min="0" max="1" step="0.01" />
+        </label>
+
+        <div class="sound-profile-row" id="sound-profile-row">
+          <button class="sound-pill" data-profile="velvet" type="button">Velvet Typing</button>
+          <button class="sound-pill" data-profile="click" type="button">Click Click</button>
+          <button class="sound-pill" data-profile="soft" type="button">Soft Keyboard</button>
+          <button class="sound-pill" data-profile="typewriter" type="button">Typewriter</button>
+          <button class="sound-pill" id="sound-pill-custom" data-profile="custom" type="button" hidden></button>
+          <button class="sound-pill sound-pill-add" id="btn-add-sound" type="button">+ Adicionar áudio</button>
+        </div>
+        <div class="custom-field-hint">
+          Formatos aceitos: .wav, .mp3, .ogg — sons curtos (até ~300ms) funcionam melhor. Adicionar um novo
+          áudio substitui o personalizado anterior.
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Personalização</h3>
+
+        <div class="custom-field">
+          <div class="custom-field-top">
+            <span class="custom-field-label">Fonte do editor</span>
+            <span class="custom-field-status" id="font-status">Padrão</span>
+          </div>
+          <div class="custom-field-actions">
+            <button id="btn-pick-font" class="bottom-btn" type="button">Buscar fonte no PC</button>
+            <button id="btn-reset-font" class="bottom-btn" type="button">Restaurar padrão</button>
+          </div>
+          <div class="custom-field-hint">Formatos aceitos: .ttf, .otf</div>
+        </div>
+
+        <div class="custom-field">
+          <div class="custom-field-top">
+            <span class="custom-field-label">Imagem de fundo</span>
+            <span class="custom-field-status" id="background-status">Nenhuma</span>
+          </div>
+          <div class="custom-field-actions">
+            <button id="btn-pick-background" class="bottom-btn" type="button">Buscar imagem no PC</button>
+            <button id="btn-reset-background" class="bottom-btn" type="button">Remover</button>
+          </div>
+          <div class="custom-field-hint">
+            Formatos aceitos: .png, .jpg, .jpeg, .webp — padrão recomendado: paisagem (16:9), mínimo 1920×1080
+          </div>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Cores e tema</h3>
+
+        <div class="color-row">
+          <span>Cor de fundo</span>
+          <input id="theme-bg-color" type="color" />
+          <input id="theme-bg-text" type="text" class="color-text" placeholder="#080808 ou rgb(8,8,8)" />
+        </div>
+
+        <label class="settings-row">
+          <span>Opacidade da cor de fundo (sobre a imagem de fundo)</span>
+          <input id="theme-bg-overlay-opacity" type="range" min="0" max="100" step="1" />
+        </label>
+        <div class="custom-field-hint">
+          Só tem efeito quando há uma imagem de fundo: 0% mostra só a imagem, 100% mostra só a cor.
+        </div>
+
+        <div class="color-row">
+          <span>Cor da linha do caderno</span>
+          <input id="theme-line-color" type="color" />
+          <input id="theme-line-text" type="text" class="color-text" placeholder="#ffffff ou rgb(255,255,255)" />
+        </div>
+
+        <label class="settings-row">
+          <span>Opacidade da linha</span>
+          <input id="theme-line-opacity" type="range" min="0" max="100" step="1" />
+        </label>
+
+        <div class="color-row">
+          <span>Cor da letra</span>
+          <input id="theme-text-color" type="color" />
+          <input id="theme-text-text" type="text" class="color-text" placeholder="#e8e8e6 ou rgb(232,232,230)" />
+        </div>
+
+        <div class="color-row">
+          <span>Cor de destaque</span>
+          <input id="theme-accent-color" type="color" />
+          <input id="theme-accent-text" type="text" class="color-text" placeholder="#cfcfcf ou rgb(207,207,207)" />
+        </div>
+
+        <label class="settings-row">
+          <span>Tamanho da fonte</span>
+          <input id="theme-font-size" type="range" min="13" max="28" step="1" />
+        </label>
+
+        <button id="btn-reset-theme" class="bottom-btn" type="button">Restaurar tema padrão</button>
+      </section>
+
+      <section class="settings-section">
+        <h3>Dados</h3>
+        <button id="btn-open-data-folder" class="bottom-btn" type="button">
+          Abrir pasta de dados
+        </button>
+      </section>
+
+      <section class="settings-section">
+        <h3>Sobre</h3>
+        <p class="about-text">
+          Who Notes — um caderno digital pessoal.<br />
+          Versão <span id="app-version">1.0.0</span>
+        </p>
+        <p class="about-text">
+          © 2026 Paulo Almeida. Distribuído sob a licença MIT.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div id="welcome-overlay" class="settings-overlay hidden">
+    <div class="welcome-panel">
+      <h2>Boas Vindas ao Who Notes</h2>
+      <p>
+        Who Notes é um aplicativo de notas pessoal, aberto para qualquer pessoa baixar e usar.
+        Ele guarda suas anotações no seu próprio computador, sem depender de internet ou de contas.
+      </p>
+      <p>
+        Você pode deixá-lo com a sua cara: escolha a fonte, o som de digitação, as cores do tema,
+        uma imagem de fundo e muito mais — tudo isso em Configurações.
+      </p>
+      <p>
+        Suas notas ficam salvas automaticamente enquanto você escreve, mesmo que feche o aplicativo.
+        Elas só desaparecem se você mesmo excluir.
+      </p>
+      <label class="welcome-checkbox-row">
+        <input id="welcome-dont-show" type="checkbox" />
+        <span>Não mostrar isso novamente</span>
+      </label>
+      <div class="welcome-actions">
+        <button id="btn-close-welcome" class="bottom-btn" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-overlay" class="settings-overlay hidden">
+    <div class="confirm-panel">
+      <p id="confirm-message">Tem certeza?</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="bottom-btn" type="button">Cancelar</button>
+        <button id="confirm-ok" class="bottom-btn danger" type="button">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts/sounds.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+  "name": "paulete-notes",
+  "version": "1.1.0",
+  "description": "Who Notes - um caderno digital minimalista e escuro, com sons ASMR de digitacao.",
+  "main": "src/main/main.js",
+  "author": "Paulo Almeida",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/db.test.js && node tests/migrate.test.js",
+    "dist": "electron-builder",
+    "dist:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "sql.js": "^1.11.0"
+  },
+  "build": {
+    "appId": "com.paulo.whonotes",
+    "productName": "Who Notes",
+    "copyright": "Copyright (c) 2026 Paulo Almeida",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/**/*",
+      "package.json",
+      "!node_modules/sql.js/dist/**/*",
+      "node_modules/sql.js/dist/sql-wasm.js"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/sql.js/dist/sql-wasm.wasm",
+        "to": "sql-wasm.wasm"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Who Notes"
+    },
+    "portable": {
+      "useZip": true
+    }
+  }
+}
